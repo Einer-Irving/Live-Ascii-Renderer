@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ASCII Video</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root {
+      --ink: #ecf4ff;
+      --dim: rgba(236, 244, 255, 0.55);
+      --line: rgba(236, 244, 255, 0.22);
+      --panel: rgba(8, 10, 14, 0.78);
+      --focus: #8fb4ff;
+      --mono: "SF Mono", "Menlo", "Consolas", "Liberation Mono", "Courier New", monospace;
+    }
+
+    body { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #000;
+    }
+
+    #src { position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+    #drop {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 10px;
+      padding: 24px;
+      text-align: center;
+      pointer-events: none;
+    }
+    #drop .lead { font-size: clamp(18px, 3.4vw, 30px); }
+    #drop .sub { color: var(--dim); max-width: 46ch; line-height: 1.5; margin-inline: auto; }
+    body.dragging #drop .lead { color: var(--focus); }
+    body.has-media #drop { display: none; }
+
+    #home {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 16px;
+      color: var(--dim);
+      text-decoration: none;
+      padding: 4px 2px;
+      transition: opacity 0.4s;
+    }
+    #home:hover { color: var(--ink); }
+
+    #status {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(14px, env(safe-area-inset-bottom)) + 74px);
+      transform: translateX(-50%);
+      max-width: min(92vw, 60ch);
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      text-align: center;
+      line-height: 1.4;
+    }
+    #status:empty { display: none; }
+
+    #bar {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transition: opacity 0.4s;
+    }
+
+    body.idle #bar,
+    body.idle #home,
+    body.idle #status { opacity: 0; pointer-events: none; }
+    body.idle { cursor: none; }
+    #bar:focus-within { opacity: 1 !important; pointer-events: auto !important; }
+
+    button {
+      font: inherit;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--ink); }
+    button:disabled { color: var(--dim); cursor: default; opacity: 0.6; }
+    button.recording { border-color: #ff7a7a; color: #ff9d9d; }
+
+    label { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); }
+    label:hover { color: var(--ink); }
+    output { min-width: 3ch; text-align: right; color: var(--ink); }
+    input[type="range"] { width: 110px; accent-color: var(--ink); }
+    input[type="checkbox"] { accent-color: var(--ink); width: 15px; height: 15px; }
+
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #bar, #home { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="ASCII video output"></canvas>
+  <video id="src" playsinline></video>
+
+  <a id="home" href="index.html">Back to the portrait</a>
+
+  <div id="drop">
+    <p class="lead">Drop a video here</p>
+    <p class="sub">Or use Open video below. Everything is converted in your browser, so the file never leaves your device.</p>
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <div id="bar" role="toolbar" aria-label="Video controls">
+    <button id="openBtn" type="button">Open video</button>
+    <button id="camBtn" type="button">Webcam</button>
+    <button id="playBtn" type="button" disabled>Pause</button>
+    <label>Detail
+      <input id="cols" type="range" min="40" max="260" step="2" value="140" />
+      <output id="colsOut">140</output>
+    </label>
+    <label>Brightness
+      <input id="bright" type="range" min="40" max="200" step="5" value="100" />
+      <output id="brightOut">100</output>
+    </label>
+    <label><input id="color" type="checkbox" /> Colour</label>
+    <label><input id="invert" type="checkbox" /> Invert</label>
+    <button id="recBtn" type="button" disabled
+            title="Restarts the video and saves an ASCII copy when it ends">Record</button>
+  </div>
+
+  <input id="file" type="file" accept="video/*" hidden />
+
+  <script src="video.js"></script>
+</body>
+</html>

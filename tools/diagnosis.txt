@@ -1,0 +1,5 @@
+Problem	Option
+Face too small or too big	--face-height 0.55 (bigger) or 0.38 (smaller). The default is 0.46.
+Face not centred	--face-x 0.5 --face-y 0.45, adjusting between 0 and 1.
+Long hair behaves like clothes	--body-below 1.3 keeps more of it in the flowing "hair" group.
+Background left in	Plain backgrounds work best. It's also worth trying --method opencv.

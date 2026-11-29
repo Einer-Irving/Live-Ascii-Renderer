@@ -1,0 +1,1 @@
+.venv\Scripts\python.exe tools\auto_portrait.py "C:\path\to\new-photo.jpg"

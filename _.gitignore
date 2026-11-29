@@ -1,0 +1,42 @@
+# --- Python virtual environments ---
+.venv/
+venv/
+env/
+
+# --- Python cache ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- tools ---
+diagnosis.txt
+new_photo.txt
+# --- Generated preview images ---
+tools/build/
+
+# --- Videos made by the converter ---
+*_ascii.mp4
+*_ascii.webm
+*_ascii_preview.png
+
+
+# --- images ---
+*.jpg
+*.jpeg
+
+# --- Editors / IDEs ---
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+*.lnk
+
+# --- Logs ---
+*.log
